@@ -1,0 +1,9 @@
+comparing out/cd_ref vs out/cd_t (rtol=0 atol=0)
+  beta.f64           n=38547     max_abs=0.000e+00 max_rel=0.000e+00  ok
+  fattr.f64          n=77094     max_abs=0.000e+00 max_rel=0.000e+00  ok
+  frep.f64           n=77094     max_abs=0.000e+00 max_rel=0.000e+00  ok
+  z.f64              n=1         max_abs=0.000e+00 max_rel=0.000e+00  ok
+  grad.f64           n=77094     max_abs=0.000e+00 max_rel=0.000e+00  ok
+  P.csr values       n=618158    max_abs=0.000e+00 max_rel=0.000e+00  ok
+  tree.bin           4440032 bytes byte-identical (node ids, level_start, COM, permutation)  ok
+MATCH (7 files compared)
