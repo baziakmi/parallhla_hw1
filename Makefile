@@ -36,7 +36,7 @@ SRC_cilk     := src/backends/cilk.c
 BACKENDS := seq omp pthreads cilk
 BIN      ?= bin
 BUILD    ?= build
-.PHONY: all clean test test-omp test-pthreads test-cilk tools $(BACKENDS)
+.PHONY: all clean test test-omp test-pthreads test-cilk tools data convert-data $(BACKENDS)
 all: seq omp pthreads tools         # cilk is added in Phase 5 (opt-in: needs OpenCilk clang)
 
 define BACKEND_RULES
@@ -92,3 +92,35 @@ test-omp: $(BIN)/tsne_selftest_omp
 	for p in 1 2 4 7; do TSNE_THREADS=$$p ./$(BIN)/tsne_selftest_omp | tail -1 || exit 1; done
 clean:
 	rm -rf $(BUILD) $(BIN)
+
+# --- dataset preparation (uses existing repo data/ if already converted) ---
+MAT_SRC ?= mat_data
+DATA_DIR ?= data
+
+data:
+	@if [ -f "$(DATA_DIR)/k49_norm_10NN/W.csr" ] && \
+	    [ -f "$(DATA_DIR)/com-Amazon/W.csr" ] && \
+	    [ -f "$(DATA_DIR)/coPapersDBLP/W.csr" ]; then \
+		echo "Converted datasets already present in $(DATA_DIR)/"; \
+	else \
+		python3 tools/mat2tsne.py all --src "$(MAT_SRC)"; \
+	fi
+
+convert-data:
+	python3 tools/mat2tsne.py all --src "$(MAT_SRC)"
+```[cite: 1]
+
+### How to Use & Verify
+
+1. **Save the `Makefile`:** Replace your existing `Makefile` with the contents above, making sure recipe lines start with **real tab characters** (`\t`), not spaces.
+   *Verification:* Running `make -n all` prints the compiler commands without syntax or missing-separator errors.
+2. **Check or convert data:** Run `make data` when `data/` already contains the converted datasets from your repo[cite: 2], or run `make convert-data MAT_SRC=/path/to/mat/files` if you ever need to force re-conversion from raw `.mat` files.
+   *Verification:* `make data` prints `Converted datasets already present in data/` when `W.csr` exists in all three dataset folders.
+3. **Build and validate:** Run `make` followed by your validation command (`python3 tools/bench.py validate --datasets k49_norm_10NN,com-Amazon,coPapersDBLP --threads 4`).
+   *Verification:* Binaries appear under `bin/` and `results/validation.md` is generated.
+
+<ElicitationsGroup message="If you hit any issues with the Makefile or datasets:">
+  <Elicitation label="Missing separator error" query="Make says missing separator near the recipe line. How do I fix tabs in the Makefile?"/>
+  <Elicitation label="Different dataset filenames" query="My data folder uses different subfolder or file names than W.csr. How should I update the check?"/>
+  <Elicitation label="Validation fails on data" query="Make data sees the files, but tools/bench.py validate gives an error. What should I check?"/>
+</ElicitationsGroup>
